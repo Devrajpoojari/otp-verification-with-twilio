@@ -1,0 +1,70 @@
+<div class="otp-container" fxLayout="column" fxLayoutAlign="center center">
+  <mat-card class="otp-card">
+    <!-- Illustration -->
+    <img src="/assets/otp-icon-password-symbol-modern-260nw-1018491649.jpg" alt="OTP" class="otp-img" />
+
+    <h2 class="title">
+      <mat-icon color="primary">lock</mat-icon>
+      OTP Verification
+    </h2>
+
+    <!-- Step 1: Phone Number Input -->
+    <form *ngIf="!otpSent" [formGroup]="phoneForm" (ngSubmit)="sendOtp()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Phone Number</mat-label>
+        <mat-icon matPrefix>phone_iphone</mat-icon>
+        <input matInput formControlName="phone" placeholder="9071248571" maxlength="10" />
+        <mat-error *ngIf="phoneForm.get('phone')?.hasError('required')">
+          Phone number is required
+        </mat-error>
+        <mat-error *ngIf="phoneForm.get('phone')?.hasError('pattern')">
+          Must start your number and contain 10 digits
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" class="full-width" [disabled]="phoneForm.invalid" type="submit">
+        <mat-icon>send</mat-icon> Send OTP
+      </button>
+    </form>
+
+    <!-- Step 2: OTP Input -->
+    <form *ngIf="otpSent" [formGroup]="otpForm" (ngSubmit)="verifyOtp()">
+      <mat-form-field appearance="outline" class="full-width mt-4">
+        <mat-label>Enter OTP</mat-label>
+        <mat-icon matPrefix>vpn_key</mat-icon>
+        <input matInput formControlName="otp" maxlength="6" placeholder="6-digit OTP" />
+        <mat-error *ngIf="otpForm.get('otp')?.hasError('required')">
+          OTP is required
+        </mat-error>
+        <mat-error *ngIf="otpForm.get('otp')?.hasError('pattern')">
+          OTP must be 6 digits
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Timer -->
+      <div class="timer" *ngIf="timeLeft > 0">
+        <mat-icon color="warn">timer</mat-icon>
+        OTP valid for: {{ minutes }}:{{ seconds | number:'2.0' }}
+      </div>
+
+      <div class="actions">
+        <button mat-raised-button color="accent" [disabled]="otpForm.invalid || timeLeft <= 0" type="submit">
+          <mat-icon>check_circle</mat-icon> Verify OTP
+        </button>
+
+        <button mat-stroked-button color="primary" type="button" (click)="resendOtp()" [disabled]="timeLeft > 0">
+          <mat-icon>refresh</mat-icon> Resend
+        </button>
+
+        <button mat-button type="button" (click)="reset()">
+          <mat-icon>arrow_back</mat-icon> Back
+        </button>
+      </div>
+    </form>
+
+    <!-- Status message -->
+    <p class="status" *ngIf="statusMessage">
+      <mat-icon color="accent">info</mat-icon> {{ statusMessage }}
+    </p>
+  </mat-card>
+</div>
